@@ -18,6 +18,10 @@
 	excludesfile = ~/.gitignore_global
 	pager = delta
 
+[pager]
+        log = less
+        show = less
+
 [diff]
         context = 20
 

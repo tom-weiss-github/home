@@ -78,7 +78,8 @@ if [[ -n "${CD_HERE}" ]]; then
 fi
 
 # Created by `pipx` on 2021-05-26 15:07:17
-export PATH="$PATH:/home/tweiss/.local/bin"
+# export PATH="$PATH:/home/tweiss/.local/bin"
+# Commented out since I already have this in my ~/.bashrc.
 
 # When I ssh to my glados-d workstation, attach to my tmux session automatically.
 # I can count the number of tweiss@pts in the ssh command above.  If there is only one then attach tmux.

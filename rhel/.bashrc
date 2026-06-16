@@ -57,6 +57,8 @@ export PS1="\h\[\033[0;33m\]\$(__git_ps1) \[\033[0;0m\]\w \n>"
 #. ~/githome/rhel/.git-prompt-alternate.sh
 #export PS1="\h \[\033[1;30m\]\$(parse_git_branch) \[\033[0;0m\]\w \n>"
 
+export CRON_TZ=America/Chicago # For exchange compliance.
+
 # Ubuntu stuff to make tig completion fast.
 if [[ -f ~/.bash_completion.d/tig-completion.bash ]]; then
     # This file came from compiling tig from source.
@@ -193,6 +195,7 @@ export MY_ONE_OFF_VERSION=0.88.88
 export ENABLE_POST_TO_SERVICENOW=1
 export PYTHONWARNINGS="ignore"
 
+alias cgd='clear; git diff'
 alias exc="knife search node \"chef_environment:ext-prod-live AND recipe:exchange_compliance*\" -a run_list --config ~/.chef/knife.external.rb"
 alias nocolor="sed 's/\x1b\[[0-9;]*m//g'"
 alias ssh?='ss | grep ssh'

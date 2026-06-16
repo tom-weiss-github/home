@@ -63,7 +63,7 @@ def create_next_sprint_name(name):
     return "{} {}".format(title, next_name.strftime("%d%b%Y"))
 
 
-def create_new_sprint(board_id, sprint_name, days_duration=14):
+def create_new_sprint(board_id, sprint_name, days_duration=14, verbose=False):
     title, enddate = sprint_name.rsplit(' ', 1)
     end_date = datetime.strptime(enddate, "%d%b%Y")
     end_date = end_date + timedelta(hours=13)
@@ -72,6 +72,10 @@ def create_new_sprint(board_id, sprint_name, days_duration=14):
     # Format dates for Jira API (ISO 8601)
     start_str = start_date.strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
     end_str = end_date.strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
+
+    if verbose:
+        print("create_new_sprint | board_id='{}' | name='{}' | start_date='{}' | end_date='{}'".format(
+            board_id, sprint_name, start_str, end_str))
 
     try:
         response = jira.create_sprint(
@@ -112,10 +116,12 @@ if __name__ == "__main__":
                         default=["7576"],
                         help=("A space separated list of board ids, if not provided the default is"
                               "'7576'."))
-    parser.add_argument('-a', '--action', action='store', choices=['list', 'create', 'delete-sprint'],
+    parser.add_argument('-a', '--action', action='store', choices=['list', 'create', 'delete-sprint', 'create-sprint-by-name'],
                         help=("The action to take."))
     parser.add_argument('--sprint-to-delete', action='store', default=None,
                         help=("Sprint identifier; required if -a/--action is delete-sprint."))
+    parser.add_argument('--sprint-to-create', action='store', default=None,
+                        help=("Sprint name to create; required if -a/--action is create-sprint-by-name."))
     parser.add_argument('-v', '--verbose', action='store_true', default=False,
                         help=("Prints extra information on various commands."))
     args = parser.parse_args()
@@ -139,7 +145,7 @@ if __name__ == "__main__":
                 answer = input("Continue (y/n): ")
                 if answer in ['y', 'yes']:
                     print("Creating sprint '{}'".format(next_sprint_name))
-                    create_new_sprint(board, next_sprint_name)
+                    create_new_sprint(board, next_sprint_name, verbose=args.verbose)
                 else:
                     print("(no action taken)\n")
 
@@ -148,3 +154,10 @@ if __name__ == "__main__":
             print("Error! You must pass --sprint-to-delete (sprint identifier) when -a/--action is 'delete-sprint'.")
             sys.exit(1)
         delete_sprint(args.sprint_to_delete)
+
+    elif args.action == 'create-sprint-by-name':
+        if args.sprint_to_create is None:
+            print("Error! You must pass --sprint-to-create (sprint identifier) when -a/--action is 'create-sprint-by-name'.")
+            sys.exit(1)
+        for board in args.boards:
+            create_new_sprint(board, args.sprint_to_create, verbose=args.verbose)
