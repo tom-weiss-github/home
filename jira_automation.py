@@ -1,6 +1,7 @@
 import argparse
 import sys
 import json
+import re
 from atlassian import Jira
 from datetime import datetime, timedelta
 
@@ -19,28 +20,38 @@ jira = Jira(
 )
 
 
-def get_current_sprints(board_id, verbose=False):
+def get_current_sprints(board_id, sprint_prefix=None, verbose=False):
     """
     board_id: The Jira board id (use the Jira website to find the id).
+    sprint_prefix: If not None, ignore sprint names that don't start with this prefix.
 
     Returns a dictionary whose keys are sprint names (prefixes) and value is a list of sprints.
     """
+    date_pattern = r"^\d{4}/\d{2}/\d{2}$"
     result = dict()
     sprints = jira.get_all_sprint(board_id, state='active,future')
+    if verbose:
+        print("\n\n==== Verbose Sprints (board {}) ==== ".format(board_id))
     for sprint in sprints.get('values', []):
         if verbose:
             print("name='{}' state='{}' id='{}' originBoardId='{}'".format(
                 sprint.get('name'), sprint.get('state'), sprint.get('id'), sprint.get('originBoardId')))
 
-        # This code is built to support names like 'Deployment DDMMMYYYY', if others are found,
+        # This code is built to support names like 'Cloud Operations YYYY/MM/DD', if others are found,
         # we'll skip them.
         sprint_name = sprint.get('name')
         if len(sprint_name.rsplit(' ', 1)) != 2:
             # print("skipping {}".format(sprint_name))
             continue
 
+        # Once the old sprint names are done (Cloud Engineering 24Jun2026), we can remove the length
+        # check.
         final_token = sprint_name.rsplit(' ')[-1]
-        if len(final_token) != 9:
+        if len(final_token) != 9 and not re.match(date_pattern, final_token):
+            # print("skipping {}".format(sprint_name))
+            continue
+
+        if sprint_prefix is not None and not sprint_name.startswith(sprint_prefix):
             # print("skipping {}".format(sprint_name))
             continue
 
@@ -53,19 +64,19 @@ def get_current_sprints(board_id, verbose=False):
 
 def create_next_sprint_name(name):
     """
-    Create a sprint name based on the current name.  Given a date like 'Deployment 01Apr2026' create
-    a python function that will create a similar date two weeks in the future (i.e., 'Deployment
-    15Apr2026').
+    Create a sprint name based on the current name.  Given a date like 'Cloud Operations 2026/08/19' create
+    a python function that will create a similar date two weeks in the future (i.e., 'Cloud Operations
+    2026/09/02').
     """
     title, enddate = name.rsplit(' ', 1)
-    current_date = datetime.strptime(enddate, "%d%b%Y")
+    current_date = datetime.strptime(enddate, "%Y/%m/%d")
     next_name = current_date + timedelta(weeks=2)
-    return "{} {}".format(title, next_name.strftime("%d%b%Y"))
+    return "{} {}".format(title, next_name.strftime("%Y/%m/%d"))
 
 
 def create_new_sprint(board_id, sprint_name, days_duration=14, verbose=False):
     title, enddate = sprint_name.rsplit(' ', 1)
-    end_date = datetime.strptime(enddate, "%d%b%Y")
+    end_date = datetime.strptime(enddate, "%Y/%m/%d")
     end_date = end_date + timedelta(hours=13)
     start_date = end_date - timedelta(weeks=2)
 
@@ -113,11 +124,14 @@ if __name__ == "__main__":
     descr = ("Tool for managing Jira sprints.")
     parser = argparse.ArgumentParser(description=descr)
     parser.add_argument('-b', '--boards', action='store', nargs="+",
-                        default=["7576"],
+                        default=["7576", "238"],
                         help=("A space separated list of board ids, if not provided the default is"
-                              "'7576'."))
+                              "'7576', '238'."))
     parser.add_argument('-a', '--action', action='store', choices=['list', 'create', 'delete-sprint', 'create-sprint-by-name'],
                         help=("The action to take."))
+    parser.add_argument('--sprint-prefix', action='store', default=None,
+                        help=("A sprint name prefix, when used with -a/--action list or create, only sprints"
+                              " that start with the prefix will be considered."))
     parser.add_argument('--sprint-to-delete', action='store', default=None,
                         help=("Sprint identifier; required if -a/--action is delete-sprint."))
     parser.add_argument('--sprint-to-create', action='store', default=None,
@@ -128,14 +142,14 @@ if __name__ == "__main__":
 
     if args.action == 'list':
         for board in args.boards:
-            sprints = get_current_sprints(board, verbose=args.verbose)
+            sprints = get_current_sprints(board, sprint_prefix=args.sprint_prefix, verbose=args.verbose)
             print("\nBoard {}".format(board))
             for sprint,sprint_names in sprints.items():
                 print("\n".join(sprint_names))
 
     elif args.action == 'create':
         for board in args.boards:
-            sprints = get_current_sprints(board)
+            sprints = get_current_sprints(board, sprint_prefix=args.sprint_prefix)
             for sprint,sprint_names in sprints.items():
                 last_sprint_name = sprint_names[-1]
                 next_sprint_name = create_next_sprint_name(last_sprint_name)
