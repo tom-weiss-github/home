@@ -37,14 +37,14 @@ def get_current_sprints(board_id, sprint_prefix=None, verbose=False):
             print("name='{}' state='{}' id='{}' originBoardId='{}'".format(
                 sprint.get('name'), sprint.get('state'), sprint.get('id'), sprint.get('originBoardId')))
 
-        # This code is built to support names like 'Cloud Operations YYYY/MM/DD', if others are found,
+        # This code is built to support names like 'Platform Engineering YYYY/MM/DD', if others are found,
         # we'll skip them.
         sprint_name = sprint.get('name')
         if len(sprint_name.rsplit(' ', 1)) != 2:
             # print("skipping {}".format(sprint_name))
             continue
 
-        # Once the old sprint names are done (Cloud Engineering 24Jun2026), we can remove the length
+        # Once the old sprint names are done (Platform Engineering 24Jun2026), we can remove the length
         # check.
         final_token = sprint_name.rsplit(' ')[-1]
         if len(final_token) != 9 and not re.match(date_pattern, final_token):
@@ -64,8 +64,8 @@ def get_current_sprints(board_id, sprint_prefix=None, verbose=False):
 
 def create_next_sprint_name(name):
     """
-    Create a sprint name based on the current name.  Given a date like 'Cloud Operations 2026/08/19' create
-    a python function that will create a similar date two weeks in the future (i.e., 'Cloud Operations
+    Create a sprint name based on the current name.  Given a date like 'Platform Engineering 2026/08/19' create
+    a python function that will create a similar date two weeks in the future (i.e., 'Platform Engineering
     2026/09/02').
     """
     title, enddate = name.rsplit(' ', 1)

@@ -546,3 +546,6 @@ done
 
 cmdr -e ext-prod-live ext-prod-md-pp -d hong_kong -C '/usr/sbin/ifconfig vlan774; exit $((! $?))' --test-run
 # The exit part is useful to invert/reverse the exit code.
+
+# This command cleans up old screenshots (run from WSL).
+find /mnt/c/Users/tweiss/Pictures/Screenshots/ -mindepth 1 -name Screenshot* -type f -mtime +30 -delete

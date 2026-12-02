@@ -158,6 +158,10 @@ fi
 if [ -f ~/github_token ]; then
     export GITHUB_TOKEN=$(head -n 1 ~/github_token)
 fi
+if [ -f ~/jira_token ]; then
+    export JIRA_TOKEN=$(head -n 1 ~/jira_token)
+    export CONFLUENCE_TOKEN=$(head -n 1 ~/jira_token)
+fi
 export PDS_REPO_ROOT=~/dev-root/pds
 export LSS_SERVER_REPO_ROOT=~/dev-root/lss_server
 export DEPLOYMENT_SCRIPTS_REPO_ROOT=~/dev-root/scripts
@@ -195,7 +199,7 @@ export MY_ONE_OFF_VERSION=0.88.88
 export ENABLE_POST_TO_SERVICENOW=1
 export PYTHONWARNINGS="ignore"
 
-alias cgd='clear; git diff'
+alias cgd='clear; git diff "${@}"'
 alias exc="knife search node \"chef_environment:ext-prod-live AND recipe:exchange_compliance*\" -a run_list --config ~/.chef/knife.external.rb"
 alias nocolor="sed 's/\x1b\[[0-9;]*m//g'"
 alias ssh?='ss | grep ssh'
@@ -381,7 +385,7 @@ set_display()
         echo "DISPLAY is not set correctly ($DISPLAY)."
     fi
     echo DISPLAY was $DISPLAY.
-    export DISPLAY="localhost:$1.0"
+    export DISPLAY="localhost:10.0"
     echo DISPLAY is $DISPLAY.
 }
 
